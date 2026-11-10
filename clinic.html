@@ -19,6 +19,20 @@
 .booked{border-color:var(--forest);box-shadow:5px 6px 0 var(--forest)}
 .booked .code{font-family:'Fraunces',serif;font-size:30px;letter-spacing:.12em;color:var(--forest)}
 .callrow{justify-content:center;margin-top:8px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.chips button{flex:0 0 auto;min-width:74px;line-height:1.25;padding:8px 12px}
+.chips button[aria-pressed="true"],.slots button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chips small{display:block;font-size:12px;opacity:.75}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0 4px}
+.slots button{display:block;text-align:left;font-size:14px;line-height:1.3;padding:8px 12px}
+.slots b{display:block}
+.slots small{display:block;opacity:.75}
+details.card>summary{cursor:pointer;font-family:'Fraunces',serif;font-size:19px;list-style:none}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:' +';color:var(--muted)}
+details.card[open]>summary::after{content:' –'}
+.safety{background:var(--paper);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14.5px}
+.safety ul{margin:6px 0 0 18px}
 </style>
 </head>
 <body data-v="idle">
@@ -47,6 +61,8 @@
     <p class="code" id="bkCode"></p>
     <p class="muted" id="bkWhere"></p>
     <p class="muted" style="margin-top:8px">Please bring any reports, X-rays or MRI. To cancel or change, talk to Danisa again with your code.</p>
+    <div class="row" style="margin-top:10px"><button class="small" id="bkCal">📅 Add to calendar</button><button class="small" id="bkShare">Share / save</button><button class="small" id="bkMove">Change time</button><button class="small" id="bkCancel">Cancel</button></div>
+    <p class="err" id="bkErr"></p>
   </section>
 
   <section class="card">
@@ -60,6 +76,43 @@
     </form>
   </section>
 
+  <details class="card" id="quick">
+    <summary>Book without talking <span class="ur">· فارم سے بکنگ</span></summary>
+    <p class="muted" style="margin-top:8px">Pick a day and a time — it takes a minute, and works even if Danisa is busy.</p>
+    <h3>Day</h3><div class="chips" id="qDays" role="group" aria-label="Day"></div>
+    <div class="chips" id="qPart" role="group" aria-label="Time of day">
+      <button type="button" data-p="any" aria-pressed="true">Any time</button><button type="button" data-p="morning">Morning</button><button type="button" data-p="afternoon">Afternoon</button><button type="button" data-p="evening">Evening</button>
+    </div>
+    <div class="slots" id="qSlots" aria-live="polite"></div>
+    <div id="qMove" class="hidden"><p><b id="qMoveText"></b></p><div class="row"><button class="go" id="qMoveGo" type="button">Move to this time</button><button id="qMoveStop" type="button">Keep my old time</button></div></div>
+    <div id="qForm" class="hidden">
+      <div class="grid2">
+        <div><label for="qName">Patient’s name</label><input id="qName" maxlength="60" autocomplete="name"></div>
+        <div><label for="qPhone">Mobile number</label><input id="qPhone" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="03xx xxxxxxx"></div>
+      </div>
+      <label for="qWhy">What’s the problem? Since when?</label><input id="qWhy" maxlength="300" placeholder="e.g. lower back pain for 2 weeks, worse when sitting">
+      <div class="safety">
+        <b>Safety check</b> — right now, do you have any of these?
+        <ul><li>chest pain or trouble breathing</li><li>sudden weakness or numbness, a drooping face or slurred speech</li><li>loss of bladder or bowel control, or numbness between the legs</li><li>a serious fall or accident, or a hot, swollen calf</li></ul>
+        <p class="ur">سینے میں درد، اچانک کمزوری، پیشاب پر قابو نہ رہنا، یا شدید چوٹ؟</p>
+        <div class="row" style="margin-top:8px"><button class="go" id="qBook" type="button">None of these — book</button><button id="qYes" type="button">Yes, I have one</button></div>
+      </div>
+      <p class="err" id="qErr"></p>
+    </div>
+  </details>
+
+  <details class="card" id="manage">
+    <summary>Already booked? <span class="ur">· میری بکنگ</span></summary>
+    <p class="muted" style="margin-top:8px">Find your appointment with your mobile number and name, or cancel with your booking code.</p>
+    <div class="grid2">
+      <div><label for="mPhone">Mobile number</label><input id="mPhone" maxlength="20" inputmode="tel" autocomplete="tel"></div>
+      <div><label for="mName">Patient’s name</label><input id="mName" maxlength="60" autocomplete="name"></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button id="mFind" type="button">Find my appointment</button></div>
+    <div id="mOut" aria-live="polite"></div>
+    <p class="err" id="mErr"></p>
+  </details>
+
   <section class="soft" id="about">
     <h3>Services</h3><div id="services"></div>
     <h3>Physiotherapists</h3><div id="therapists"></div>
@@ -71,6 +124,6 @@
 </div>
 <script src="live-client.js?v=20261110"></script>
 <script src="voice-session.js?v=20261110"></script>
-<script src="clinic.js?v=20261110"></script>
+<script src="clinic.js?v=20261111"></script>
 </body>
 </html>

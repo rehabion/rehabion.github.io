@@ -82,8 +82,10 @@
     $('callbacks').innerHTML=cb.length?'':'<p class="muted">Nothing waiting.</p>';
     cb.forEach(x=>{
       const el=document.createElement('div');el.className='item';
-      el.innerHTML='<div><b>'+esc(x.name||'Patient')+' · '+tel(x.phone)+'</b><span class="sub">'+esc(x.reason)+' · '+ago(x.at)+'</span></div><button class="small">Done</button>';
-      el.querySelector('button').onclick=async()=>{await staff('callback-done',{id:x.id});refresh();};
+      el.innerHTML='<div><b>'+esc(x.name||'Patient')+' · '+tel(x.phone)+'</b><span class="sub">'+esc(x.reason)+' · '+ago(x.at)+'</span></div><div class="row" style="flex:0 0 auto">'+
+        (data.phone?'<button class="small" data-call>📞 Danisa calls</button>':'')+'<button class="small" data-done>Done</button></div>';
+      el.querySelector('[data-done]').onclick=async()=>{await staff('callback-done',{id:x.id});refresh();};
+      if(data.phone)el.querySelector('[data-call]').onclick=e=>phoneOut(e.target,'callback',x.id);
       $('callbacks').appendChild(el);
     });
     const list=data.bookings.slice().sort((a,b)=>a.start-b.start),now=Date.now();
@@ -93,17 +95,49 @@
       if(head){const h=document.createElement('h3');h.textContent=head;$('bookings').appendChild(h);}
       const el=document.createElement('div');el.className='item';
       const tri=b.triage==='urgent'?'<span class="pill amber">see doctor first</span>':b.checked?'<span class="pill green">screened</span>':'<span class="pill">not screened</span>';
-      const st={booked:'',attended:'<span class="pill green">attended</span>','no-show':'<span class="pill red">no-show</span>',cancelled:'<span class="pill">cancelled</span>'}[b.status];
+      const st={booked:b.confirmed?'<span class="pill green">confirmed</span>':b.reminded?'<span class="pill">reminder call made</span>':'',attended:'<span class="pill green">attended</span>','no-show':'<span class="pill red">no-show</span>',cancelled:'<span class="pill">cancelled</span>'}[b.status];
       el.innerHTML='<div><b>'+esc(b.when)+' · '+esc(b.name)+'</b><span class="sub">'+esc(b.therapist)+' · '+tel(b.phone)+' · code '+esc(b.code)+'</span>'+
         '<span class="sub">🩺 '+esc(b.complaint)+(b.pain!=null?' · pain '+b.pain+'/10':'')+'</span><span class="sub">'+tri+' '+(st||'')+'</span></div>'+
-        (b.status==='booked'?'<div class="row" style="flex:0 0 auto"><button class="small" data-s="attended">Came</button><button class="small" data-s="no-show">No-show</button><button class="small" data-s="cancelled">Cancel</button></div>':'');
-      el.querySelectorAll('[data-s]').forEach(x=>x.onclick=async()=>{await staff('booking',{id:b.id,status:x.dataset.s});refresh();});
+        (b.status==='booked'?'<div class="row" style="flex:0 0 auto">'+(b.start>now?'<a class="btn small" target="_blank" rel="noopener" href="'+esc(waReminder(b))+'">WhatsApp</a>'+(data.phone?'<button class="small" data-call>📞 Danisa calls</button>':''):'')+
+          '<button class="small" data-s="attended">Came</button><button class="small" data-s="no-show">No-show</button><button class="small" data-s="cancelled">Cancel</button></div>':'');
+      el.querySelectorAll('[data-s]').forEach(x=>x.onclick=async()=>{if(x.dataset.s==='cancelled'&&!confirm('Cancel '+b.name+'’s appointment?'))return;await staff('booking',{id:b.id,status:x.dataset.s});refresh();});
+      const c=el.querySelector('[data-call]');if(c)c.onclick=()=>phoneOut(c,'reminder',b.id);
       $('bookings').appendChild(el);
     };
     let last='';
     up.forEach(b=>{const d=b.when.split(',')[0];add(b,d!==last?d:'');last=d;});
     if(past.length){past.forEach((b,i)=>add(b,i?'':'Earlier this week'));}
   }
+
+  /* a ready-written reminder the receptionist sends from their own WhatsApp — no third-party service */
+  const waNum=p=>String(p||'').replace(/\D/g,'').replace(/^0/,'92');
+  function waReminder(b){
+    const c=data.cfg;
+    return 'https://wa.me/'+waNum(b.phone)+'?text='+encodeURIComponent('Assalam o Alaikum '+b.name+'! Reminder from '+c.name+': your physiotherapy appointment is on '+b.when+' with '+b.therapist+'.'+(c.address?' Address: '+c.address+'.':'')+' Booking code '+b.code+
+      '. Please reply YES to confirm, or let us know if you need another time.\n\nیاد دہانی: آپ کی فزیوتھراپی اپوائنٹمنٹ '+b.when+' کو ہے۔ تصدیق کے لیے YES لکھ دیں۔');
+  }
+  async function phoneOut(btn,kind,id){
+    btn.disabled=true;const o=btn.textContent;
+    try{await staff('phone',{kind,id});btn.textContent='Calling…';setTimeout(refresh,4000);}
+    catch(e){btn.textContent=o;btn.disabled=false;alert(e.message);}
+  }
+
+  /* walk-ins and phone calls the team takes — same slots and checks as Danisa */
+  $('abDate').onchange=async()=>{
+    $('abErr').textContent='';$('abSlot').innerHTML='<option value="">Checking…</option>';
+    try{const d=await staff('find',{date:$('abDate').value});
+      $('abSlot').innerHTML=d.slots&&d.slots.length?d.slots.map(s=>'<option value="'+esc(s.slot_id)+'">'+esc(s.when)+' · '+esc(s.therapist)+'</option>').join(''):'<option value="">Nothing free that day</option>';
+    }catch(e){$('abSlot').innerHTML='<option value="">—</option>';$('abErr').textContent=e.message;}
+  };
+  $('abGo').onclick=async()=>{
+    $('abErr').textContent='';
+    if(!$('abSlot').value){$('abErr').textContent='Pick a day and a time.';return;}
+    try{const d=await staff('book',{slot_id:$('abSlot').value,name:$('abName').value.trim(),phone:$('abPhone').value.trim(),complaint:$('abWhy').value.trim(),checked:$('abChecked').checked});
+      $('abErr').style.color='var(--forest)';$('abErr').textContent='Booked ✓ '+d.when+' · code '+d.code;
+      ['abName','abPhone','abWhy'].forEach(i=>$(i).value='');$('abChecked').checked=false;$('abSlot').innerHTML='<option value="">Pick a day first</option>';$('abDate').value='';refresh();
+      setTimeout(()=>{$('abErr').textContent='';$('abErr').style.color='';},5000);
+    }catch(e){$('abErr').style.color='';$('abErr').textContent=e.message;}
+  };
 
   /* ── patients & coach ── */
   const exName=id=>(data.exercises[id]||{label:id.replace(/_/g,' ')}).label;
@@ -265,6 +299,8 @@
     $('gHours').innerHTML=DAYS.map(([k,l])=>{const h=c.hours[k];return '<div class="hours-row"><b>'+l+'</b><label class="check" style="margin:0"><input type="checkbox" data-d="'+k+'"'+(h?' checked':'')+'> open</label><input type="time" data-o="'+k+'" value="'+toTime(h?h[0]:9)+'"><input type="time" data-c="'+k+'" value="'+toTime(h?h[1]:17)+'"></div>';}).join('');
     $('gBreak1').value=c.break?toTime(c.break[0]):'';$('gBreak2').value=c.break?toTime(c.break[1]):'';
     $('gTher').innerHTML='';c.therapists.forEach(therRow);
+    $('phState').textContent=data.phone?'✓ Danisa’s phone line is connected. Use “📞 Danisa calls” on appointments and call-backs.':'Not connected yet — when REHABION sets up the phone line, Danisa can answer your clinic’s calls and phone patients with reminders. Until then, use the WhatsApp button to send reminders yourself.';
+    $('phRemind').checked=!!c.phoneReminders;$('phRemind').disabled=!data.phone;
     $('tgState').textContent=c.telegram?'✓ Linked — bookings, call-backs, red flags and patient alerts go to your team’s Telegram.':'Not linked yet — messages go to REHABION during the pilot. Link your own Telegram (a person or a group) here.';
   }
   $('gAddTher').onclick=()=>therRow(null);
@@ -278,6 +314,7 @@
       $('gMsg').style.color='var(--forest)';$('gMsg').textContent='Saved ✓ — Danisa uses this from the next conversation.';document.activeElement.blur();refresh();
     }catch(e){$('gMsg').style.color='';$('gMsg').textContent=e.message;}
   };
+  $('phRemind').onchange=async()=>{try{await staff('config',{cfg:{phoneReminders:$('phRemind').checked}});$('phMsg').style.color='var(--forest)';$('phMsg').textContent='Saved ✓';}catch(e){$('phMsg').style.color='';$('phMsg').textContent=e.message;}};
   $('tgLink').onclick=async()=>{try{const d=await staff('telegram-code');$('tgMsg').style.color='var(--muted)';
     $('tgMsg').innerHTML='<a class="btn small go" target="_blank" rel="noopener" href="'+esc(d.link)+'">Open Telegram</a> — press <b>Start</b> there, then tap “check”. (For a team group, add the bot to the group and send <code>/start '+esc(d.link.split('=')[1])+'</code>.)';}catch(e){$('tgMsg').textContent=e.message;}};
   $('tgCheck').onclick=async()=>{try{await staff('telegram-check');$('tgMsg').textContent='';refresh();}catch(e){$('tgMsg').textContent=e.message;}};
@@ -286,7 +323,7 @@
   /* ── numbers ── */
   function renderNumbers(){
     const days=Object.keys(data.stats).sort().reverse(),n=(d,k)=>(data.stats[d]&&data.stats[d][k])||0;
-    const cols=[['talks','Patient chats/calls'],['booking','Booked'],['attended','Came'],['noshow','No-show'],['emergency','Red flags'],['callback','Call-backs'],['coach_session','Home sessions'],['coach_alert','Alerts'],['scribe','SOAP notes']];
+    const cols=[['talks','Patient chats/calls'],['booking','Booked'],['attended','Came'],['noshow','No-show'],['emergency','Red flags'],['callback','Call-backs'],['coach_session','Home sessions'],['coach_alert','Alerts'],['scribe','SOAP notes']].concat(data.phone?[['phone_call','Phone calls'],['confirmed','Confirmed by phone']]:[]);
     const val=(d,k)=>k==='talks'?n(d,'chat')+n(d,'voice'):n(d,k);
     const tot=k=>days.reduce((a,d)=>a+val(d,k),0);
     $('stats').innerHTML='<tr><th>Day</th>'+cols.map(c=>'<th class="n">'+c[1]+'</th>').join('')+'</tr>'+

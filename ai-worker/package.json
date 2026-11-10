@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "wrangler dev --port 8788",
     "deploy": "wrangler deploy",
-    "test": "node --test ../tests/static.test.mjs ../tests/worker.test.mjs ../tests/clinic.test.mjs",
+    "test": "node --test ../tests/static.test.mjs ../tests/worker.test.mjs ../tests/clinic.test.mjs ../tests/phone.test.mjs",
     "bench": "node ../bench/run.mjs"
   },
   "devDependencies": {

@@ -38,6 +38,9 @@ The website is static (GitHub Pages). Everything that needs a secret or has to s
   {"exercise":"shoulder_abduction","value":92,"reps":10,"source":"RBN-001"}      // or {"readings":[…]} — up to 50
   ```
   Exercise ids: `shoulder_abduction`, `shoulder_flexion`, `elbow_extension` (RBN-001), `knee_flexion`, `step_symmetry`, `cadence` (RBN-002), or any `snake_case` id.
+- **No AI needed to book:** the patient page has a "Book without talking" form and "Already booked?" (find with number + name, cancel, add to calendar). They use the same tools as Danisa, so the rules are identical, and they keep working when Gemini is down or out of quota; the text chat offers the form automatically when it fails.
+- **Staff:** "+ Add appointment" for walk-ins and phone calls (same slots and red-flag check), a ready-written **WhatsApp** reminder per appointment, and **📞 Danisa calls** once the phone line is set up.
+- **Phone line (Part B):** `/phone/context`, `/phone/tool`, `/phone/done` for a self-hosted Dograh server, which answers and makes real calls with the same tools. Reminder calls at 6 pm the day before (if the clinic turns them on; never for the demo; at most 60 calls a clinic a day). Set-up: [voice-gateway/README.md](../voice-gateway/README.md).
 - **Kept:** bookings until 30 days after the appointment, call-backs 14 days, red flags 30 days; patients and saved notes until the clinic deletes them. Cron: every hour sends reminders; at 3 am clinic time it cleans up.
 
 ## Gemini quota: read this before a pilot
@@ -53,6 +56,8 @@ On the **free tier** each text model allows about **20 requests a day** per proj
 | `TURNSTILE_SECRET` | optional | bot check; the site key is in `assistant.js` |
 | `TURN_KEY_ID`, `TURN_KEY_API_TOKEN` | recommended | Cloudflare TURN relay, so calls connect on strict mobile networks |
 | `LINK_SECRET` | optional | signs report-rating links and clinic staff logins (defaults to a hash of the other secrets) |
+| `PHONE_KEY` | phone line | shared password Dograh sends as `X-Phone-Key`; without it all `/phone/*` routes refuse |
+| `DOGRAH_URL`, `DOGRAH_API_KEY`, `DOGRAH_AGENT` | phone line | lets the worker place outbound calls (reminders, call-backs) |
 
 Optional vars: `GEMINI_MODEL`, `LIVE_MODEL`, `TRANSCRIBE_MODEL`, `TTS_MODEL` pin a model and switch off the automatic choice.
 Also `FOUNDER_NAME`, `SITE_URL`, `ALLOWED_ORIGINS`, `FORMSPREE_FORM` (`off` disables email).

@@ -18,11 +18,11 @@ jobs:
       - name: Start the worker
         working-directory: ai-worker
         run: |
-          printf 'FOUNDER_PIN="1234"\nTURNSTILE_SECRET="1x0000000000000000000000000000000AA"\nHANDOFF_DEBUG="1"\nFORMSPREE_FORM="off"\n' > .dev.vars
+          printf 'FOUNDER_PIN="1234"\nTURNSTILE_SECRET="1x0000000000000000000000000000000AA"\nHANDOFF_DEBUG="1"\nFORMSPREE_FORM="off"\nPHONE_KEY="test-phone-key"\nDOGRAH_URL="http://127.0.0.1:8799"\nDOGRAH_API_KEY="test-dograh"\nDOGRAH_AGENT="agent-test"\n' > .dev.vars
           npx wrangler dev --port 8788 --ip 127.0.0.1 > ../wrangler.log 2>&1 &
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:8788/health > /dev/null && exit 0; sleep 1; done
           cat ../wrangler.log; exit 1
-      - run: node --test tests/static.test.mjs tests/worker.test.mjs tests/clinic.test.mjs
+      - run: node --test tests/static.test.mjs tests/worker.test.mjs tests/clinic.test.mjs tests/phone.test.mjs
         env:
           BASE: http://127.0.0.1:8788
       - if: failure()

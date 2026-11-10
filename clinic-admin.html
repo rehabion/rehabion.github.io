@@ -69,7 +69,20 @@ code{font-size:13px;background:var(--paper);padding:2px 6px;border-radius:6px;wo
     <section data-pane="today">
       <div class="card"><h2>Red flags</h2><div id="flags"></div></div>
       <div class="card"><h2>Please call back</h2><div id="callbacks"></div></div>
-      <div class="card"><h2>Appointments</h2><div id="bookings"></div></div>
+      <div class="card"><h2>Appointments</h2>
+        <details id="addBk" style="margin-bottom:10px"><summary class="btn small" style="display:inline-flex">+ Add appointment (walk-in / phone)</summary>
+          <div class="grid2" style="margin-top:10px">
+            <div><label for="abDate">Day</label><input type="date" id="abDate"></div>
+            <div><label for="abSlot">Time</label><select id="abSlot"><option value="">Pick a day first</option></select></div>
+            <div><label for="abName">Patient’s name</label><input id="abName" maxlength="60"></div>
+            <div><label for="abPhone">Mobile</label><input id="abPhone" maxlength="20" inputmode="tel"></div>
+          </div>
+          <label for="abWhy">Problem</label><input id="abWhy" maxlength="300">
+          <label class="check"><input type="checkbox" id="abChecked"> Asked about red flags — none</label>
+          <div class="row"><button class="go" id="abGo">Book</button></div>
+          <p class="err" id="abErr"></p>
+        </details>
+        <div id="bookings"></div></div>
     </section>
 
     <!-- patients -->
@@ -158,6 +171,12 @@ code{font-size:13px;background:var(--paper);padding:2px 6px;border-radius:6px;wo
         <p class="err" id="tgMsg"></p>
       </div>
       <div class="card">
+        <h2>Phone line</h2>
+        <p class="muted" id="phState"></p>
+        <label class="check"><input type="checkbox" id="phRemind"> Danisa phones each patient at 6 pm the day before to confirm, change or cancel</label>
+        <p class="err" id="phMsg"></p>
+      </div>
+      <div class="card">
         <h2>Staff PIN</h2>
         <div class="row"><input id="newPin" type="password" inputmode="numeric" placeholder="New PIN (6–12 digits)" style="flex:1;min-width:180px"><button id="pinSave">Change PIN</button></div>
         <p class="err" id="pinMsg"></p>
@@ -171,6 +190,6 @@ code{font-size:13px;background:var(--paper);padding:2px 6px;border-radius:6px;wo
   </main>
   <p class="foot noprint">Danisa drafts — your clinicians decide. Patient data stays in this clinic’s account; bookings are deleted 30 days after the appointment. <a href="privacy.html">Privacy</a></p>
 </div>
-<script src="clinic-admin.js?v=20261110"></script>
+<script src="clinic-admin.js?v=20261111"></script>
 </body>
 </html>

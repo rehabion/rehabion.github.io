@@ -10,6 +10,7 @@
      /handoff*  talk to the founder (handoff.js)   /push*  founder alerts (push.js)
      /clinic*  /coach*  Danisa for clinics: receptionist, SOAP scribe, home-exercise coach (clinic.js)
      GET /rate  👍/👎/demo buttons under call reports (push.js)
+     /phone/*   Danisa on a real phone line through a self-hosted Dograh server (phone.js, voice-gateway/)
    Cron: daily model health check + usage summary to Telegram (health.js); hourly exercise reminders.
 
    Secrets / vars (Cloudflare → Worker → Settings → Variables):
@@ -25,6 +26,7 @@
 import { handleHandoff, HandoffRoom, RateLimit } from './handoff.js';
 import { handlePush, handleRate, Inbox } from './push.js';
 import { handleClinic, handleCoach, clinicCron, Clinic } from './clinic.js';
+import { handlePhone } from './phone.js';
 import { issuePass, limit, count } from './guard.js';
 import { models, chain, healthCheck, dailySummary } from './health.js';
 import { voiceToken } from './handoff.js';
@@ -192,6 +194,7 @@ export default {
     if (route.startsWith('/push')) return handlePush(request, env, headers, route);
     if (route.startsWith('/clinic')) return handleClinic(request, env, headers, route, ctx);
     if (route.startsWith('/coach')) return handleCoach(request, env, headers, route, ctx);
+    if (route.startsWith('/phone')) return handlePhone(request, env, headers, route, ctx);
     if (route === '/rate') return handleRate(request, env);
     if (request.method !== 'POST') return json({ error: 'POST only' }, 405, headers);
     if (route === '/pass') {
