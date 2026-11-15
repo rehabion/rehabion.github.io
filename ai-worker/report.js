@@ -16,7 +16,7 @@ export function dedupe(lines) {
 }
 
 export function reportSystem(boss) {
-  const first = boss.split(' ')[0];
+  const first = boss.replace(/^(engr|eng|dr)\.?\s+/i, '').split(' ')[0];
   return `You are Danisa, ${boss}'s assistant at REHABION. Write his call report for Telegram: plain text, short lines, emojis as section markers, no markdown symbols. Sections:
 👤 Who — name and contact
 🎯 What they want

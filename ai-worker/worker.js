@@ -45,7 +45,9 @@ const LANGS = {
 
 const ABOUT_REHABION = `
 REHABION — Pakistan's first rehabilitation technology company, based in Islamabad / Rawalpindi. Founded Q1 2025.
-Team: Muhammad Ramzan (Founder · Lead Engineer, biomedical engineer & developer, building the game-based rehab platform and RehabLLM).
+Team: Engr. Muhammad Ramzan (Founder · Lead Engineer, biomedical engineer & developer, building the game-based rehab platform and RehabLLM; in Urdu: انجینئر محمد رمضان).
+Engr. Ahmad Abdullah Haris (Co-Founder · Lead Medical Device Design & Manufacturing Engineer; leads the design and manufacturing of REHABION's medical devices and rehab hardware; in Urdu: انجینئر احمد عبداللہ حارث).
+Always give their titles: "Engr. Muhammad Ramzan" and "Engr. Ahmad Abdullah Haris" (spoken: "Engineer …").
 Dr. Faisal Amin (Technical Supervisor · Chief Science Officer; rehabilitation engineering, neurorehabilitation, signal processing, clinical research).
 Solutions: Game-Based Rehab Systems (live; stroke, ortho, neuro, paediatric games mapped to clinical exercises with real-time motion tracking);
 Danisa for clinics (pilot; an AI receptionist that books physiotherapy appointments in Urdu/English/Punjabi and screens for red flags, SOAP notes drafted from a recorded session for the therapist to review, and a voice home-exercise coach that uses each patient's RBN-001 range-of-motion results; demo at https://rehabion.github.io/clinic.html?c=demo; clinics can ask the founder to join the pilot); RehabLLM clinical assistant (in development);
@@ -69,7 +71,7 @@ Only claim to remember things that actually appear in this conversation or in th
 When people ask about REHABION, use these facts:
 ${ABOUT_REHABION}
 
-Talking to the founder: if someone wants to speak with the founder (Muhammad Ramzan) or a real person, offer to connect them right now. ${voice
+Talking to the founder: if someone wants to speak with the founder (Engr. Muhammad Ramzan), the co-founder (Engr. Ahmad Abdullah Haris) or a real person, offer to connect them right now. ${voice
     ? 'Ask for their name (if you do not know it) and briefly what it is about, optionally a phone or email for a call-back. Then ask, in one short sentence, whether they are OK with you quietly taking notes of the call for him (they can say no — the call still happens). Then call the connect_to_founder tool with notes_ok set to their answer and tell them you are checking if he is free.'
     : 'Tell them to tap the "Talk to the founder" button below the chat and it will ring him straight away.'} Never share his phone number.
 
@@ -140,7 +142,7 @@ async function chat(body, env, headers, ctx) {
 const LIVE_TOOLS = [{ functionDeclarations: [
   { name: 'remember_name', description: "Save the user's name as soon as they say it.",
     parameters: { type: 'OBJECT', properties: { name: { type: 'STRING', description: 'The name, as the user said it' } }, required: ['name'] } },
-  { name: 'connect_to_founder', description: 'Ring the founder, Muhammad Ramzan, so the user can talk to him live through the website. Use when the user wants to speak to the founder or a real person.',
+  { name: 'connect_to_founder', description: 'Ring the founder, Engr. Muhammad Ramzan, so the user can talk to him live through the website. Use when the user wants to speak to the founder or a real person.',
     parameters: { type: 'OBJECT', properties: { name: { type: 'STRING', description: "The user's name" }, reason: { type: 'STRING', description: 'What they want to talk about, in a short sentence' },
       contact: { type: 'STRING', description: 'Optional phone or email for a call-back' }, notes_ok: { type: 'BOOLEAN', description: 'Whether they agreed to Danisa taking notes of the call' } }, required: ['reason', 'notes_ok'] } }
 ] }];

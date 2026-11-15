@@ -11,7 +11,7 @@
    official Bot API, and an e-mail copy through the site's contact form.
    Optional secrets:
      TURN_KEY_ID, TURN_KEY_API_TOKEN    Cloudflare Realtime TURN (helps calls through strict networks)
-     FOUNDER_NAME                       defaults to "Muhammad Ramzan"
+     FOUNDER_NAME                       defaults to "Engr. Muhammad Ramzan"
      SITE_URL                           defaults to https://rehabion.github.io
 */
 import { DurableObject } from 'cloudflare:workers';
@@ -30,7 +30,8 @@ const hex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toStr
 const clean = (s, n) => typeof s === 'string' ? s.replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n) : '';
 const API = 'https://generativelanguage.googleapis.com';
 const json = (body, status, headers) => new Response(JSON.stringify(body), { status, headers: { ...headers, 'Content-Type': 'application/json' } });
-const boss = env => env.FOUNDER_NAME || 'Muhammad Ramzan';
+const firstName = n => n.replace(/^(engr|eng|dr)\.?\s+/i, '').split(' ')[0];   // "Engr. Muhammad Ramzan" → "Muhammad"
+const boss = env => env.FOUNDER_NAME || 'Engr. Muhammad Ramzan';
 
 async function notifyFounder(env, req, link, id) {
   const text = `📞 REHABION website — ${req.name} wants to talk to you now.\n` +
@@ -176,7 +177,7 @@ export async function handleHandoff(request, env, headers, path, ctx) {
         systemInstruction: { parts: [{ text: secretaryPrompt(env, req) }] },
         tools: [{ functionDeclarations: [{ name: 'founder_decision', description: 'Record whether the founder is free to talk to the visitor now.',
           parameters: { type: 'OBJECT', properties: { free: { type: 'BOOLEAN' }, note: { type: 'STRING', description: 'Message for the visitor if he is not free' } }, required: ['free'] } }] }] };
-      const first = boss(env).split(' ')[0];
+      const first = firstName(boss(env));
       extra.intro = `Assalam o Alaikum ${req.name}! ${boss(env)} is here with you now. ${first}, ${req.name} ${req.reason ? 'would like to talk about: ' + req.reason : 'wanted to speak with you'}. ` +
         (req.notes ? "I'll stay in the background and take notes, so nothing gets missed. Please go ahead." : 'Please go ahead.');
       await room.tellVisitor({ t: 'founder-opened' });
