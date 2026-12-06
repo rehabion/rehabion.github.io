@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RehabLLM Demo · REHABION</title>
+<meta name="description" content="Watch RehabLLM, REHABION's voice-first clinical AI assistant, talk to patients in Urdu, screen red flags, book without the AI, and coach home exercise from RBN-001 measurements.">
+<meta name="theme-color" content="#1B2A44">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; media-src 'self'; img-src 'self' data:;">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1B2A44;--ice:#C8D2E3;--pink:#E8A0A8;--paper:#F4F6F9}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--navy);color:#fff;font-family:'Instrument Sans',system-ui,sans-serif;line-height:1.55;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:32px 16px 48px}
+.k{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--pink)}
+h1{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(30px,6vw,52px);line-height:1.08;margin:10px 0 12px}
+p{color:var(--ice);font-size:17px;max-width:720px}
+video{width:100%;border-radius:18px;margin:26px 0 20px;background:#0E1626;box-shadow:0 30px 70px -30px rgba(0,0,0,.7)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:8px}
+.grid div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px}
+.grid b{font-family:'Fraunces',serif;font-size:20px;display:block}
+.grid span{color:var(--ice);font-size:15px}
+.links{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.links a{color:var(--navy);background:var(--pink);text-decoration:none;font-weight:600;padding:12px 18px;border-radius:999px}
+.links a.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.4)}
+.foot{margin-top:36px;font-size:14px;color:var(--ice)}
+.foot a{color:#fff}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="k">BioRehab Symposium '26 · working demo</p>
+  <h1>RehabLLM talks to patients in their own language</h1>
+  <p>A voice-first clinical AI assistant for rehabilitation, in Urdu, Punjabi and English. It books visits, screens red flags and coaches home exercise from range-of-motion data measured by the RBN-001 rehab game. This 78-second recording shows the live system.</p>
+  <video controls playsinline preload="metadata" poster="media/rehabllm-demo.jpg">
+    <source src="media/rehabllm-demo.mp4" type="video/mp4">
+    Your browser can't play this video. <a href="media/rehabllm-demo.mp4">Download it</a>.
+  </video>
+  <div class="grid">
+    <div><b>No typing</b><span>Patients speak naturally, which helps people with weak hands after a stroke or spinal injury.</span></div>
+    <div><b>No reading</b><span>Voice in Urdu and Punjabi, for people with low literacy or low vision.</span></div>
+    <div><b>Fewer trips</b><span>Coached home exercise, for people who find it hard to travel.</span></div>
+    <div><b>Safer</b><span>Red-flag symptoms go to 1122 and the clinic, every time.</span></div>
+  </div>
+  <div class="links">
+    <a href="clinic.html?c=demo">Try the live demo</a>
+    <a class="ghost" href="index.html">About REHABION</a>
+  </div>
+  <p class="foot">The demo clinic is not a real clinic; bookings there are not real appointments. RehabLLM gives no medical advice. In an emergency, call 1122. <a href="privacy.html">Privacy</a></p>
+</main>
+</body>
+</html>
